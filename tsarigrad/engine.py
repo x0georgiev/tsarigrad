@@ -44,11 +44,17 @@ class Value:
 
         return out
 
+    def __radd__(self, other):
+        return self + other
+
     def __rmul__(self, other):
         return self * other
 
     def __truediv__(self, other):
         return self * other**-1
+
+    def __rtruediv__(self, other):
+        return other * self**-1
 
     def __neg__(self):
         return self * -1
@@ -56,9 +62,11 @@ class Value:
     def __sub__(self, other):
         return self + (-other)
 
+    def __rsub__(self, other):
+        return other + (-self)
+
     def tanh(self):
-        x = self. data
-        t = (math.exp(2*x) - 1)/(math.exp(2*x) + 1)
+        t = math.tanh(self.data)
         out = Value(t, (self, ), 'tanh')
 
         def _backward():
