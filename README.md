@@ -10,8 +10,8 @@ Scalar-valued autograd engine and neural network library
 computes gradients with reverse-mode autodiff (backpropagation) when you call
 `backward()`.
 
-Supported operations: `+`, `-`, `*`, `/`, `**` (int/float exponent), unary `-`,
-`tanh()`, `exp()`.
+Supported operations: `+`, `-`, `*`, `/` (with plain numbers on either side),
+`**` (int/float exponent), unary `-`, `tanh()`, `relu()`, `exp()`.
 
 ## Setup
 
