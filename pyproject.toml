@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tsarigrad"
-version = "0.3.0"
+dynamic = ["version"]
 description = "Scalar-valued autograd engine and neural network library"
 readme = "README.md"
 license = "MIT"
@@ -12,3 +12,6 @@ license-files = ["LICENSE"]
 authors = [{ name = "Teodor Georgiev", email = "teodorgeorgiev@proton.me" }]
 requires-python = ">=3.10"
 dependencies = []
+
+[tool.hatch.version]
+path = "tsarigrad/__init__.py"

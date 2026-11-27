@@ -9,5 +9,4 @@ resolution-markers = [
 
 [[package]]
 name = "tsarigrad"
-version = "0.3.0"
 source = { editable = "." }
