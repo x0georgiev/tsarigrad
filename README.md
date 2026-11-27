@@ -11,7 +11,7 @@ computes gradients with reverse-mode autodiff (backpropagation) when you call
 `backward()`.
 
 Supported operations: `+`, `-`, `*`, `/` (with plain numbers on either side),
-`**` (int/float exponent), unary `-`, `tanh()`, `relu()`, `exp()`.
+`**` (int/float exponent), unary `-`, `tanh()`, `relu()`, `sigmoid()`, `exp()`, `log()`.
 
 ## Setup
 
@@ -35,7 +35,7 @@ b = Value(-3.0)
 c = a * b + a ** 2
 c.backward()
 
-print(c)               # Value(data=-2.0)
+print(c)               # Value(data=-2.0, grad=1.0)
 print(a.grad, b.grad)  # 1.0 2.0   (dc/da = b + 2a, dc/db = a)
 ```
 

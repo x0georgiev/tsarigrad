@@ -10,7 +10,7 @@ class Value:
         self._op=_op
 
     def __repr__(self):
-        return f"Value(data={self.data})"
+        return f"Value(data={self.data}, grad={self.grad})"
 
     def __add__(self, other):
         other = other if isinstance(other, Value) else Value(other)
@@ -80,6 +80,31 @@ class Value:
 
         def _backward():
             self.grad += (out.data > 0) * out.grad
+        out._backward = _backward
+
+        return out
+
+    def sigmoid(self):
+        x = self.data
+        if x >= 0:
+            s = 1 / (1 + math.exp(-x))
+        else:
+            e = math.exp(x)
+            s = e / (1 + e)
+        out = Value(s, (self, ), 'sigmoid')
+
+        def _backward():
+            self.grad += s * (1 - s) * out.grad
+        out._backward = _backward
+
+        return out
+
+    def log(self):
+        x = self.data
+        out = Value(math.log(x), (self, ), 'log')
+
+        def _backward():
+            self.grad += (1 / x) * out.grad
         out._backward = _backward
 
         return out
