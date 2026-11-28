@@ -151,6 +151,12 @@ draw_graph(loss, labels={loss: "loss"}).render("graph", directory="artifacts", f
 This writes `artifacts/mlp.svg` and `artifacts/graph.svg`. Use `format="png"`
 or `"pdf"` for other file types.
 
+## Tests
+
+```sh
+uv run pytest
+```
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

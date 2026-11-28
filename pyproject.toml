@@ -20,3 +20,8 @@ viz = [
 
 [tool.hatch.version]
 path = "tsarigrad/__init__.py"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
