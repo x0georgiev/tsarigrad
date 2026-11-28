@@ -129,12 +129,7 @@ draw_graph(loss, labels={loss: "loss"}).render("graph", directory="artifacts", f
 ```
 
 This writes `artifacts/mlp.svg` and `artifacts/graph.svg`. Use `format="png"`
-or `"pdf"` for other file types. `main.py` runs a complete example: it trains a
-10-layer MLP and draws both.
-
-```sh
-uv run python main.py
-```
+or `"pdf"` for other file types.
 
 ## License
 
