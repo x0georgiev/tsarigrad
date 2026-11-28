@@ -13,5 +13,10 @@ authors = [{ name = "Teodor Georgiev", email = "teodorgeorgiev@proton.me" }]
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+viz = [
+    "graphviz>=0.21",
+]
+
 [tool.hatch.version]
 path = "tsarigrad/__init__.py"
