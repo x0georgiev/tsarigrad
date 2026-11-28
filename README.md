@@ -24,6 +24,16 @@ Supported operations: `+`, `-`, `*`, `/` (with plain numbers on either side),
 
 Every module has `parameters()` (all trainable `Value`s) and `zero_grad()`.
 
+`tsarigrad.viz` draws them with [Graphviz](https://graphviz.org/):
+
+- `draw_graph(root, labels=None)`: the computation graph behind a `Value`,
+  showing `data` and `grad` for every node; `labels` maps Values to names
+- `draw_mlp(model, x=None)`: the layers of an `MLP`; when an input `x` is
+  given, each neuron shows its value for that input
+
+Both return a `graphviz.Digraph`, which renders inline in Jupyter or saves to a
+file with `.render()`.
+
 ## Setup
 
 Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/).
@@ -32,6 +42,14 @@ Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/x0georgiev/tsarigrad.git
 cd tsarigrad
 uv sync
+```
+
+The core library has no dependencies. Visualization is an optional extra that
+also needs the Graphviz program:
+
+```sh
+brew install graphviz     # or: apt install graphviz
+uv sync --extra viz       # or: pip install "tsarigrad[viz]"
 ```
 
 ## Examples
@@ -93,6 +111,29 @@ for step in range(200):
 
 print(loss.data)                          # ~0.0006
 print([round(model(x).data, 2) for x in xs])  # [1.02, -1.0, -1.0, 0.98]
+```
+
+### Visualizing
+
+Continuing from the MLP above:
+
+```python
+from tsarigrad.viz import draw_graph, draw_mlp
+
+draw_mlp(model, xs[0]).render("mlp", directory="artifacts", format="svg", cleanup=True)
+
+loss = (model(xs[0]) - ys[0]) ** 2
+model.zero_grad()
+loss.backward()
+draw_graph(loss, labels={loss: "loss"}).render("graph", directory="artifacts", format="svg", cleanup=True)
+```
+
+This writes `artifacts/mlp.svg` and `artifacts/graph.svg`. Use `format="png"`
+or `"pdf"` for other file types. `main.py` runs a complete example: it trains a
+10-layer MLP and draws both.
+
+```sh
+uv run python main.py
 ```
 
 ## License
