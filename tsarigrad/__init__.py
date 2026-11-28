@@ -1,5 +1,5 @@
 from tsarigrad import nn
-from tsarigrad.engine import Value
+from tsarigrad.engine import Value, softmax
 
-__all__ = ["Value", "nn"]
-__version__ = "0.4.1"
+__all__ = ["Value", "softmax", "nn"]
+__version__ = "0.5.0"

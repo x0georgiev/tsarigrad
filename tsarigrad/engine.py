@@ -133,3 +133,12 @@ class Value:
         self.grad = 1.0
         for node in reversed(topo):
             node._backward()
+
+
+def softmax(values):
+    """Turn a list of scores into probabilities that sum to 1."""
+    values = [v if isinstance(v, Value) else Value(v) for v in values]
+    shift = max(v.data for v in values)  # constant shift keeps exp() from overflowing
+    exps = [(v - shift).exp() for v in values]
+    total = sum(exps)
+    return [e / total for e in exps]

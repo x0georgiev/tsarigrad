@@ -13,6 +13,10 @@ computes gradients with reverse-mode autodiff (backpropagation) when you call
 Supported operations: `+`, `-`, `*`, `/` (with plain numbers on either side),
 `**` (int/float exponent), unary `-`, `tanh()`, `relu()`, `sigmoid()`, `exp()`, `log()`.
 
+`softmax(values)` turns a list of `Value`s (or numbers) into probabilities that
+sum to 1, built from `exp()` and division so gradients flow through it. It
+subtracts the largest input first so `exp()` cannot overflow.
+
 `tsarigrad.nn` builds neural networks on top of `Value`:
 
 - `Neuron(nin, nonlin=True)`: weighted sum of `nin` inputs plus a bias,
@@ -89,6 +93,22 @@ print(x1.grad)   # ~-1.5
 This is the computation `tsarigrad.nn.Neuron` does for you, except that
 `Neuron` uses ReLU and random weights, while this example uses `tanh` and
 fixed weights.
+
+### Softmax and cross-entropy
+
+```python
+from tsarigrad import Value, softmax
+
+scores = [Value(2.0), Value(1.0), Value(0.1)]  # raw scores for 3 classes
+probs = softmax(scores)
+loss = -probs[0].log()  # cross-entropy when class 0 is the right answer
+loss.backward()
+
+print([round(p.data, 3) for p in probs])       # [0.659, 0.242, 0.099]
+print([round(s.grad, 3) for s in scores])      # [-0.341, 0.242, 0.099]
+```
+
+The gradient pushes the correct class's score up and the others down.
 
 ### Training an MLP
 
