@@ -13,6 +13,17 @@ computes gradients with reverse-mode autodiff (backpropagation) when you call
 Supported operations: `+`, `-`, `*`, `/` (with plain numbers on either side),
 `**` (int/float exponent), unary `-`, `tanh()`, `relu()`, `sigmoid()`, `exp()`, `log()`.
 
+`tsarigrad.nn` builds neural networks on top of `Value`:
+
+- `Neuron(nin, nonlin=True)`: weighted sum of `nin` inputs plus a bias,
+  followed by ReLU (or linear when `nonlin=False`)
+- `Layer(nin, nout)`: `nout` neurons sharing the same inputs; returns a single
+  `Value` when `nout == 1`, otherwise a list
+- `MLP(nin, nouts)`: stack of layers with ReLU on hidden layers and a linear
+  output layer
+
+Every module has `parameters()` (all trainable `Value`s) and `zero_grad()`.
+
 ## Setup
 
 Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/).
@@ -39,7 +50,7 @@ print(c)               # Value(data=-2.0, grad=1.0)
 print(a.grad, b.grad)  # 1.0 2.0   (dc/da = b + 2a, dc/db = a)
 ```
 
-### A single neuron
+### A neuron by hand
 
 ```python
 from tsarigrad import Value
@@ -52,9 +63,36 @@ out = (x1 * w1 + x2 * w2 + bias).tanh()
 out.backward()
 
 print(out.data)  # 0.7071...
-print(w1.grad)   # 1.0
+print(w1.grad)   # ~1.0
 print(w2.grad)   # 0.0
-print(x1.grad)   # -1.5
+print(x1.grad)   # ~-1.5
+```
+
+This is the computation `tsarigrad.nn.Neuron` does for you, except that
+`Neuron` uses ReLU and random weights, while this example uses `tanh` and
+fixed weights.
+
+### Training an MLP
+
+```python
+import random
+from tsarigrad.nn import MLP
+
+random.seed(0)
+model = MLP(3, [4, 4, 1])  # 3 inputs, two hidden layers of 4, 1 output
+
+xs = [[2.0, 3.0, -1.0], [3.0, -1.0, 0.5], [0.5, 1.0, 1.0], [1.0, 1.0, -1.0]]
+ys = [1.0, -1.0, -1.0, 1.0]
+
+for step in range(200):
+    loss = sum((model(x) - y) ** 2 for x, y in zip(xs, ys))  # squared error
+    model.zero_grad()
+    loss.backward()
+    for p in model.parameters():  # gradient descent
+        p.data -= 0.01 * p.grad
+
+print(loss.data)                          # ~0.0006
+print([round(model(x).data, 2) for x in xs])  # [1.02, -1.0, -1.0, 0.98]
 ```
 
 ## License
